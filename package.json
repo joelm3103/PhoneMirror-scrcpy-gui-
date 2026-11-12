@@ -20,6 +20,7 @@
   "desktopName": "phonemirror.desktop",
   "main": "out/main/index.js",
   "scripts": {
+    "postinstall": "install-electron",
     "predev": "node scripts/fetch-scrcpy.mjs",
     "dev": "electron-vite dev",
     "prebuild": "node scripts/fetch-scrcpy.mjs",

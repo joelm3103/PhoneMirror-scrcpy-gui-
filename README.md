@@ -214,6 +214,8 @@ npm test
 npm run dev
 ```
 
+`npm install` also fetches the Electron runtime itself, because Electron 45 no longer downloads its own binary on install. That is a one-time download of about 158 MB (cached in `~/AppData/Local/electron/Cache` on Windows); if `node_modules/electron/dist` is ever missing, `npx install-electron` fetches it again without touching the rest of `node_modules`.
+
 `npm run dev` and `npm run build` run `scripts/fetch-scrcpy.mjs`. That script downloads scrcpy 5.0.1 from the [official release](https://github.com/Genymobile/scrcpy/releases/tag/v5.0.1), verifies `SHA256SUMS.txt`, and unpacks the Windows x64 zip into `resources/scrcpy-win64`. On Linux and macOS it also unpacks the Linux build into `resources/scrcpy-host`. Packaged apps place that platform's build at `resources/scrcpy`, and the app starts scrcpy with `ADB` and `SCRCPY_SERVER_PATH` pointed at those files.
 
 ```bash
