@@ -2,6 +2,13 @@
 
 All notable changes to Phone Mirror are documented here. Version numbers follow the releases on GitHub.
 
+## Unreleased
+
+Building from source works again on a fresh clone. No user-facing change.
+
+- `npm install` and `npm ci` provision the Electron runtime themselves, so `npm run dev` no longer stops at `Error: Electron uninstall`. Electron 45 removed its own `postinstall` hook, which left `node_modules/electron/dist` empty after a clean install
+- README's build-from-source section says the runtime download happens on install and names `npx install-electron` as the manual fallback
+
 ## 1.1.0 — 2026-11-06
 
 Linux x64 packages, alongside the Windows builds.
