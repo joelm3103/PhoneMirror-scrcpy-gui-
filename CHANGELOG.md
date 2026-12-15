@@ -2,6 +2,14 @@
 
 All notable changes to Phone Mirror are documented here. Version numbers follow the releases on GitHub.
 
+## 2026-12-14
+
+Makes the two file-transfer directions easier to find.
+
+### Changed
+
+- Show both transfer directions as prominent buttons, with an accent fill for the current selection ([PR #1](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/1)).
+
 ## Unreleased
 
 File transfer, in both directions, over adb ([PR #1](https://github.com/Timoteee/PhoneMirror-scrcpy-gui-/pull/1)). The scope reversal and its cost are recorded in
