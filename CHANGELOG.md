@@ -2,6 +2,14 @@
 
 All notable changes to Phone Mirror are documented here. Version numbers follow the releases on GitHub.
 
+## 2026-12-23
+
+Keeps the wireless debugging confirmation and the Phones list in sync.
+
+### Fixed
+
+- Wait for ADB to report the phone ready and refresh the Phones list before confirming a Wi-Fi connection. Report a failed disconnect as an error. ([PR #2](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/2))
+
 ## 2026-12-14
 
 Makes the two file-transfer directions easier to find.
