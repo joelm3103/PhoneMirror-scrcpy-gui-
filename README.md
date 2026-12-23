@@ -194,7 +194,7 @@ Select the **Get from phone** button at the top of the Files dialog to switch to
 
 The dialog lists one folder at a time, starting in `/sdcard/Download`. Choose a folder to open it, or type a path and choose **Go**. **Up** goes to the parent folder, and `/` is the top.
 
-Tick the files you want, choose **Choose folder on this PC…**, then **Get from phone**. A file that already exists on the PC is saved next to it as `photo (1).jpg` rather than overwritten.
+Tick the files you want or use **Select all files** to select the files in the current list. If the list is limited to its first 500 entries, use **Select shown files**. You can still untick individual files or use **Clear selection**. Choose **Choose folder on this PC…**, then **Get from phone**. A file that already exists on the PC is saved next to it as `photo (1).jpg` rather than overwritten.
 
 ### Progress and Cancel
 

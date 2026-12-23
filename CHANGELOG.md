@@ -6,8 +6,11 @@ All notable changes to Phone Mirror are documented here. Version numbers follow 
 
 Keeps wireless debugging status in sync, checks pull requests on Windows and Ubuntu, and makes Windows builds available from GitHub Actions.
 
+The Files dialog can select all displayed files for download.
+
 ### Added
 
+- Select all shown files or clear the selection in **Get from phone**. ([PR #5](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/5))
 - Run the test suite, type check, and Electron build on Windows and Ubuntu in pull request CI. Cover the wireless device scan race with an integration test. ([PR #2](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/2))
 - Build the Windows installer and portable executable on each update to `main` and store each file as a downloadable Actions artifact. ([PR #3](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/3))
 

@@ -104,6 +104,11 @@ export function FilesDialog({
 
   const targetProblem = isSafeDevicePath(target) ? null : 'Type a folder on the phone, such as /sdcard/Download.'
   const apkInBatch = sendPaths.some((item) => /\.apk$/i.test(item))
+  const visibleEntries = listing?.entries.slice(0, MAX_ROWS) ?? []
+  const selectablePaths = visibleEntries.filter((entry) => !entry.dir && !entry.link).map((entry) => entry.path)
+  const selectedPaths = new Set(selected)
+  const allFilesSelected = selectablePaths.every((path) => selectedPaths.has(path))
+  const truncated = (listing?.entries.length ?? 0) > MAX_ROWS
   const toggle = (path: string) => {
     setSelected((current) => (current.includes(path) ? current.filter((item) => item !== path) : [...current, path]))
   }
@@ -288,7 +293,7 @@ export function FilesDialog({
               ) : (
                 <>
                   <ul className="divide-y divide-border">
-                    {listing.entries.slice(0, MAX_ROWS).map((entry) => (
+                    {visibleEntries.map((entry) => (
                       <li key={entry.path}>
                         {entry.dir ? (
                           <button
@@ -306,7 +311,7 @@ export function FilesDialog({
                             <input
                               type="checkbox"
                               className="size-4"
-                              checked={selected.includes(entry.path)}
+                              checked={selectedPaths.has(entry.path)}
                               disabled={Boolean(entry.link)}
                               onChange={() => toggle(entry.path)}
                             />
@@ -321,7 +326,7 @@ export function FilesDialog({
                       </li>
                     ))}
                   </ul>
-                  {listing.entries.length > MAX_ROWS ? (
+                  {truncated ? (
                     <p className="border-t border-border px-3 py-2 text-sm text-muted-foreground">
                       {`Showing the first ${MAX_ROWS} of ${listing.entries.length} items. Open a subfolder, or type a path inside it.`}
                     </p>
@@ -331,9 +336,21 @@ export function FilesDialog({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm text-muted-foreground">
-                {selected.length === 0 ? 'Choose one or more files.' : `${selected.length} selected`}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                {!loading && !listing?.error && selectablePaths.length > 0 && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!ready || starting}
+                    onClick={() => setSelected(allFilesSelected ? [] : selectablePaths)}
+                  >
+                    {allFilesSelected ? 'Clear selection' : truncated ? 'Select shown files' : 'Select all files'}
+                  </Button>
+                )}
+                <span className="text-sm text-muted-foreground" aria-live="polite">
+                  {selected.length === 0 ? 'Choose one or more files.' : `${selected.length} selected`}
+                </span>
+              </div>
               <Button
                 size="sm"
                 variant="secondary"
