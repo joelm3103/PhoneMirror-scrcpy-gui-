@@ -4,54 +4,76 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version, such as 1.1.1 or 1.2.0-beta.1'
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows:
-    runs-on: windows-latest
-    env:
-      CSC_IDENTITY_AUTO_DISCOVERY: false
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Test
-        run: npm test
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Package Windows builds
-        run: npm run dist
-
-      - name: Upload Windows packages
-        uses: actions/upload-artifact@v4
-        with:
-          name: phone-mirror-windows
-          path: |
-            release/PhoneMirror-*-portable.exe
-            release/PhoneMirror-*-setup.exe
-          if-no-files-found: error
-
-  linux:
+  prepare:
+    name: Resolve release version
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Resolve version and tag
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          version="${INPUT_VERSION#v}"
+          number='(0|[1-9][0-9]*)'
+          identifier="($number|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+          if [[ ! "$version" =~ ^$number\.$number\.$number(-$identifier(\.$identifier)*)?$ ]]; then
+            echo '::error::Enter a version such as 1.1.1 or 1.2.0-beta.1.'
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+  package:
+    name: Package ${{ matrix.platform }}
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            runner: windows-latest
+            script: dist
+            paths: |
+              release/PhoneMirror-*-portable.exe
+              release/PhoneMirror-*-setup.exe
+          - platform: linux
+            runner: ubuntu-latest
+            script: dist:linux
+            paths: |
+              release/PhoneMirror_*.deb
+              release/PhoneMirror-*.AppImage
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -59,27 +81,34 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Set the requested package version
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+        run: npm version "$RELEASE_VERSION" --no-git-tag-version --allow-same-version --ignore-scripts
+
       - name: Test
         run: npm test
 
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Package Linux builds
-        run: npm run dist:linux
+      - name: Package executables
+        run: npm run ${{ matrix.script }}
 
-      - name: Upload Linux packages
+      - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: phone-mirror-linux
-          path: |
-            release/PhoneMirror_*.deb
-            release/PhoneMirror-*.AppImage
+          name: phone-mirror-${{ matrix.platform }}
+          path: ${{ matrix.paths }}
           if-no-files-found: error
 
   publish:
-    needs: [windows, linux]
+    needs: [prepare, package]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download packages
         uses: actions/download-artifact@v4
@@ -110,10 +139,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           set -euo pipefail
-          tag="${{ github.ref_name }}"
-          repo="${{ github.repository }}"
+          tag="$RELEASE_TAG"
+          repo="$GITHUB_REPOSITORY"
           notes="${RUNNER_TEMP}/phone-mirror-notes.md"
           cat > "$notes" << EOF
           Phone Mirror ${tag} for 64-bit Windows and 64-bit Linux.
@@ -143,7 +173,31 @@ jobs:
           echo "Attaching:"
           ls -la "${files[@]}"
 
-          if gh release view "$tag" --repo "$repo"; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            if gh release view "$tag" --repo "$repo" > /dev/null; then
+              echo "::error::A release already exists for $tag. Enter a new version."
+              exit 1
+            fi
+
+            ref="refs/tags/$tag"
+            matches=$(gh api "repos/$repo/git/matching-refs/tags/$tag")
+            if jq -e --arg ref "$ref" 'any(.[]; .ref == $ref)' <<< "$matches" > /dev/null; then
+              tagged_sha=$(gh api "repos/$repo/commits/$tag" --jq '.sha')
+              if [[ "$tagged_sha" != "$GITHUB_SHA" ]]; then
+                echo "::error::Tag $tag already points to a different commit. Enter a new version."
+                exit 1
+              fi
+            else
+              gh api --silent --method POST "repos/$repo/git/refs" -f "ref=$ref" -f "sha=$GITHUB_SHA"
+            fi
+
+            release_options=()
+            if [[ "$tag" == *-* ]]; then
+              release_options+=(--prerelease)
+            fi
+            gh release create "$tag" --verify-tag --repo "$repo" --title "Phone Mirror $tag" \
+              --notes-file "$notes" "${release_options[@]}" "${files[@]}"
+          elif gh release view "$tag" --repo "$repo"; then
             gh release upload "$tag" --repo "$repo" --clobber "${files[@]}"
           else
             gh release create "$tag" --repo "$repo" --title "Phone Mirror $tag" --notes-file "$notes" "${files[@]}"

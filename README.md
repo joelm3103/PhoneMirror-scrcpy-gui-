@@ -278,6 +278,14 @@ Pull request CI runs `npm test`, `npm run typecheck`, and `npm run build` on Win
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Interface decisions live in [DESIGN.md](DESIGN.md).
 
+## Publish a release from GitHub
+
+1. Open **Actions → Release → Run workflow** and select `main`.
+2. Enter a version such as `1.1.1` or `v1.1.1`. A version such as `1.2.0-beta.1` publishes as a prerelease.
+3. Click **Run workflow**. GitHub builds and tests both platforms, then publishes the packages and `SHA256SUMS.txt` under **Releases**.
+
+The entered version sets the package filenames and the `v` tag GitHub creates on the built commit. The version is applied during the build. A manual run fails if that tag points to a different commit or already has a release. [Release workflow](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/actions/workflows/release.yml)
+
 ## Credits
 
 Phone Mirror is a front end. The mirroring is [scrcpy](https://github.com/Genymobile/scrcpy) by Genymobile and Romain Vimont, licensed under the Apache License 2.0. Version 5.0.1 is bundled. Please thank the scrcpy project if Phone Mirror is useful to you. The license text ships in the app and is shown under **About**. Details are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
