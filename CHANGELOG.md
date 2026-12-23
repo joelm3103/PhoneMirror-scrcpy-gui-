@@ -5,6 +5,7 @@ All notable changes to Phone Mirror are documented here. Version numbers follow 
 ## 2026-12-23
 
 Keeps wireless debugging status in sync, checks pull requests on Windows and Ubuntu, and makes Windows builds available from GitHub Actions.
+
 The Files dialog can select all displayed files for download.
 
 ### Added
