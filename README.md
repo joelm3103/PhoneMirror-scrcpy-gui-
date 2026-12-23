@@ -153,6 +153,8 @@ scrcpy opens its own window. That window is the phone. Close it, or click **Stop
 
 The phone and the PC need to be on the same network. Open **Connect over Wi-Fi**.
 
+Phone Mirror confirms that the phone is ready over Wi-Fi before showing **Connected** and closing the dialog.
+
 ### Pair (Android 11 or newer)
 
 1. On the phone, open **Developer options → Wireless debugging → Pair device with pairing code**.
@@ -269,6 +271,8 @@ npm run dist:linux
 - `release/PhoneMirror-1.1.0-x86_64.AppImage`
 
 ## Contributing
+
+Pull request CI runs `npm test`, `npm run typecheck`, and `npm run build` on Windows and Ubuntu.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Interface decisions live in [DESIGN.md](DESIGN.md).
 

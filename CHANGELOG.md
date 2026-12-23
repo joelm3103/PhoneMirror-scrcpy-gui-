@@ -2,6 +2,18 @@
 
 All notable changes to Phone Mirror are documented here. Version numbers follow the releases on GitHub.
 
+## 2026-12-23
+
+Keeps the wireless debugging confirmation and the Phones list in sync, and checks pull requests on Windows and Ubuntu.
+
+### Added
+
+- Run the test suite, type check, and Electron build on Windows and Ubuntu in pull request CI. Cover the wireless device scan race with an integration test. ([PR #2](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/2))
+
+### Fixed
+
+- Wait for ADB to report the phone ready and refresh the Phones list before confirming a Wi-Fi connection. Report a failed disconnect as an error. ([PR #2](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/2))
+
 ## 2026-12-14
 
 Makes the two file-transfer directions easier to find.
@@ -10,26 +22,21 @@ Makes the two file-transfer directions easier to find.
 
 - Show both transfer directions as prominent buttons, with an accent fill for the current selection ([PR #1](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/1)).
 
-## Unreleased
+## 2026-11-30
 
-File transfer, in both directions, over adb ([PR #1](https://github.com/Timoteee/PhoneMirror-scrcpy-gui-/pull/1)). The scope reversal and its cost are recorded in
-[`docs/DECISIONS.md`](docs/DECISIONS.md) ADR-1.
+Retrospective entry for file transfer in both directions over adb. ADR-1 records the decision in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
-- **Files…** on the selected phone opens a Send / Get dialog
-- Send files (multi-select), a folder with everything inside it, or drop files onto the dialog
-- `.apk` files are installed with `adb install -r` instead of copied
-- Send target defaults to `/sdcard/Download` and is checked before anything runs
-- Get lists one phone folder at a time with an editable location bar fallback
-- Sequential transfers with a live percent bar, and Cancel
-- Pulled files never overwrite a PC file; the new name is `photo (1).jpg`
-- Progress is measured from the bytes on the receiving side, because adb prints no percentages into a pipe; folders and installs stay indeterminate
-- Folders with thousands of entries list completely (the old 200 KB output cap silently cut them in half); anything still too large says so, and the dialog renders the first 500 rows with a count
-- Android's scoped-storage blocks are reported as a sentence, not raw adb output
+### Added
 
-Building from source works again on a fresh clone. No user-facing change.
+- Open **Files…** on the selected phone to send files and folders, install APKs, or browse phone folders and copy files back to the PC. Sending supports drag and drop and defaults to `/sdcard/Download`. Downloads preserve existing files by adding a number to the name. Transfers run sequentially with live progress and a Cancel button. Folder copies and APK installs show indeterminate progress. Large folder listings show the first 500 rows with a count, and the dialog explains Android scoped-storage restrictions. ([PR #1](https://github.com/Timoteee/PhoneMirror-scrcpy-gui-/pull/1))
 
-- `npm install` and `npm ci` provision the Electron runtime themselves, so `npm run dev` no longer stops at `Error: Electron uninstall`. Electron 45 removed its own `postinstall` hook, which left `node_modules/electron/dist` empty after a clean install
-- README's build-from-source section says the runtime download happens on install and names `npx install-electron` as the manual fallback
+## 2026-11-11
+
+Retrospective entry for restoring builds from a fresh clone after Electron 45 removed its installation hook.
+
+### Fixed
+
+- Provision the Electron runtime during `npm install` and `npm ci` so `npm run dev` works after a clean install. The README documents `npx install-electron` as the manual fallback. ([commit](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/commit/d662ab1c0d8e36acf8a67888d2784b6c10deeaf0))
 
 ## 1.1.0 — 2026-11-06
 
