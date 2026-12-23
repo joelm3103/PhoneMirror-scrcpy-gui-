@@ -4,7 +4,11 @@ All notable changes to Phone Mirror are documented here. Version numbers follow 
 
 ## 2026-12-23
 
-Keeps the wireless debugging confirmation and the Phones list in sync.
+Keeps the wireless debugging confirmation and the Phones list in sync, and checks pull requests on Windows and Ubuntu.
+
+### Added
+
+- Run the test suite, type check, and Electron build on Windows and Ubuntu in pull request CI. Cover the wireless device scan race with an integration test. ([PR #2](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/2))
 
 ### Fixed
 

@@ -272,6 +272,8 @@ npm run dist:linux
 
 ## Contributing
 
+Pull request CI runs `npm test`, `npm run typecheck`, and `npm run build` on Windows and Ubuntu.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md). Interface decisions live in [DESIGN.md](DESIGN.md).
 
 ## Credits
