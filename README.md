@@ -69,6 +69,8 @@ Windows 10 or later.
 | [PhoneMirror-1.1.0-portable.exe](https://github.com/Timoteee/PhoneMirror-scrcpy-gui-/releases/download/v1.1.0/PhoneMirror-1.1.0-portable.exe) | One file. No installer. Put it anywhere and run it. |
 | [PhoneMirror-1.1.0-setup.exe](https://github.com/Timoteee/PhoneMirror-scrcpy-gui-/releases/download/v1.1.0/PhoneMirror-1.1.0-setup.exe) | Installer for the current user, with Start menu and desktop shortcuts. You can choose the folder. |
 
+Every merge to `main` in this fork builds a Windows installer and portable app. Download either executable from **Artifacts** on a successful Actions run, or use **Run workflow** to build them on demand. The workflow uploads the files to Actions without publishing a GitHub Release. [Windows artifacts workflow](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/actions/workflows/windows-artifacts.yml)
+
 The executables are not code-signed. The first time you open one, SmartScreen may say that Windows protected your PC. Choose **More info**, then **Run anyway**.
 
 ### Linux
