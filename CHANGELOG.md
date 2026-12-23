@@ -4,12 +4,13 @@ All notable changes to Phone Mirror are documented here. Version numbers follow 
 
 ## 2026-12-23
 
-Keeps wireless debugging status in sync, checks pull requests on Windows and Ubuntu, and makes Windows builds available from GitHub Actions.
+Keeps wireless debugging status in sync and adds GitHub Actions checks, Windows build artifacts, and manual releases.
 
 ### Added
 
 - Run the test suite, type check, and Electron build on Windows and Ubuntu in pull request CI. Cover the wireless device scan race with an integration test. ([PR #2](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/2))
 - Build the Windows installer and portable executable on each update to `main` and store each file as a downloadable Actions artifact. ([PR #3](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/3))
+- Enter a version in the Release workflow to build, tag, and publish a GitHub Release from Actions. ([PR #4](https://github.com/joelm3103/PhoneMirror-scrcpy-gui-/pull/4))
 
 ### Fixed
 
